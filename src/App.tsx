@@ -154,6 +154,7 @@ import { shownLoopMode } from './utils/loopMode';
 import { hasLoopedToStart } from './services/playedTrackCache';
 import { getOnlineProviderIdForSong, isLocalPlaybackSong, isNavidromePlaybackSong, isStagePlaybackSong } from './utils/appPlaybackGuards';
 import { writeLyricOffset } from './utils/lyrics/lyricOffsetMemory';
+import { startIosKeepAwake, stopIosKeepAwake } from './utils/iosKeepAwake';
 import { FALLBACK_AI_DUAL_THEME } from './services/themeSanitizer';
 import { BASE_DUAL_THEME, DAYLIGHT_THEME, DEFAULT_THEME } from './services/baseThemes';
 import { initializeSyncCoordinator } from './services/sync/syncCoordinator';
@@ -505,6 +506,11 @@ export default function App() {
         preventDisplaySleepDuringPlayback,
         playerState === PlayerState.PLAYING,
     );
+     // iOS 没有网页锁屏 API，锁屏时间到息屏会挂起页面打断播放：播放中等效常亮的静音视频。
+    useEffect(() => {
+        if (playerState === PlayerState.PLAYING) startIosKeepAwake();
+        else stopIosKeepAwake();
+    }, [playerState]);
     useBackgroundLyricHold();
     // The app.overlay mod layers read the same lyric clock and line the hold keeps still: paused with it.
     const backgroundLyricHeld = useBackgroundLyricHoldStore(state => state.held);
